@@ -22,11 +22,10 @@ function show(status) {
   if (status && status.pending) { showPending(status.pending.user_code, status.pending.url); startPoll(5); }
 }
 
-function showPending(code, url) {
+function showPending(code) {
+  // 링크는 index.html 의 고정 주소(코드 입력 화면)를 쓴다 — 스크립트로 넣은 링크는 피클에서 안 열린다.
   $('#pendingBox').hidden = false;
   $('#userCode').textContent = code;
-  // https 링크만 넣는다(백엔드가 서버 주소인지 이미 확인했다).
-  $('#verifyLink').href = /^https:\/\//.test(url) ? url : '#';
 }
 
 function startPoll(sec) {

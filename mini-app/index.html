@@ -21,10 +21,11 @@
       <button id="btnConnect" class="primary">연결하기</button>
     </div>
     <div class="card" id="pendingBox" hidden>
-      <b>아래 링크에서 휴대폰 인증을 해 주세요</b>
-      <p class="muted">인증 화면에 이 코드가 보이는지 확인하세요.</p>
+      <b>아래 버튼을 눌러 이 코드를 입력해 주세요</b>
+      <p class="muted">열린 화면에 연결 코드를 넣고 휴대폰 인증을 하면 돼요.</p>
       <p class="code" id="userCode"></p>
-      <a id="verifyLink" class="button" target="_blank" rel="noopener">인증하러 가기</a>
+      <!-- 피클 미니앱은 스크립트로 만든 외부 링크를 열지 못한다. 고정 주소여야 한다. -->
+      <a class="button" href="https://api.compounding.co.kr/agent-trade-alpha/oauth/device" target="_blank" rel="noopener">인증하러 가기</a>
       <p class="muted" id="pendingNote">인증을 마치면 몇 초 안에 자동으로 연결돼요.</p>
     </div>
   </section>
