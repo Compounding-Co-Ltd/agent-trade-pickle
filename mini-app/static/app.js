@@ -123,4 +123,6 @@ $('#btnDisconnect').addEventListener('click', function () {
   api('POST', 'api/disconnect').then(function () { show({ connected: false }); say('연결을 끊었어요.'); });
 });
 
-if (boot) { show(boot); } else { api('GET', 'api/status').then(show); }
+// 플랫폼이 넣어 준 첫 화면 데이터(initialData)는 예전 것일 수 있어 먼저 그리고 곧바로 실제 상태로 다시 그린다(12/11 S20 확인).
+if (boot) { show(boot); }
+api('GET', 'api/status').then(show);
