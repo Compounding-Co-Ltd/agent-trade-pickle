@@ -19,7 +19,7 @@ import requests
 from flask import Flask, abort, g, jsonify, request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = (os.environ.get("AGX_BASE") or "https://api.compounding.co.kr/agent-trade-alpha").rstrip("/")
+BASE = (os.environ.get("AGX_BASE") or "https://api.compounding.co.kr/agent-trade").rstrip("/")
 CLIENT_ID = "pickle-miniapp"
 # 토큰 파일은 화면 파일(mini-app/)이 나가는 폴더 밖에 둔다.
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(os.path.dirname(HERE), ".agx-data")
