@@ -42,12 +42,15 @@ def human_verifies(url):
 print("대상", BASE)
 ok(c.get("/api/status").json["connected"] is False, "처음엔 연결 안 됨")
 ok(c.post("/api/tool", json={"name": "search_listings"}).status_code == 401, "연결 전 도구는 401")
-r = c.post("/api/connect").json
+r = c.post("/api/connect", json={}).json
 ok(r["ok"] and re.match(r"^[A-Z0-9]{4}-[A-Z0-9]{4}$", r["user_code"]), "연결 코드 " + r["user_code"])
-ok(c.post("/api/connect/poll").json["pending"] is True, "인증 전엔 대기")
+ok(c.post("/api/connect/poll", json={}).json["pending"] is True, "인증 전엔 대기")
+ok(c.post("/api/connect", data="x").status_code == 415, "JSON 아닌 POST 는 거절")
 ok(c.get("/api/load").json["pending"]["user_code"] == r["user_code"], "첫 화면 데이터에 대기 중 코드")
 ok(human_verifies(r["url"]), "링크에서 휴대폰 인증")
-ok(c.post("/api/connect/poll").json["connected"] is True, "미니앱이 연결을 받음")
+time.sleep(5)  # 폴링 간격(서버가 기기 코드별로 slow_down 을 준다)
+ok(c.post("/api/connect/poll", json={}).json["connected"] is True, "미니앱이 연결을 받음")
+ok(c.post("/api/connect", json={}).status_code == 409, "연결된 상태에서 다시 연결은 거절")
 
 t = c.get("/api/tools").json
 ok(t["ok"] and any(x["name"] == "create_listing" for x in t["tools"]) and t["instructions"], "도구 목록·쓰는 법")
@@ -60,7 +63,7 @@ bad = c.post("/api/tool", json={"name": "create_listing", "arguments": {"title":
 ok(bad["ok"] is False and "필요" in bad["error"], "잘못된 입력은 오류 문구")
 ov = c.get("/api/overview").json
 ok(any(l["title"] == "[미니앱 시험] 키보드" for l in ov["listings"]), "화면 요약에 내 매물")
-up = c.post("/api/updates").json
+up = c.post("/api/updates", json={}).json
 ok(up["ok"], "새 소식")
 
 # 액세스 토큰이 만료돼도 리프레시로 이어진다
@@ -70,6 +73,20 @@ with miniapp.app.app_context():
     miniapp.put("tokens", tk)
 ok(c.post("/api/tool", json={"name": "get_my_account"}).json["ok"], "토큰 갱신")
 
+# 만료된 토큰으로 두 요청이 동시에 와도 연결이 끊기지 않는다(갱신은 한 번만)
+import threading  # noqa: E402
+with miniapp.app.app_context():
+    tk = miniapp.get("tokens")
+    tk["expires_at"] = 0
+    miniapp.put("tokens", tk)
+results = []
+def hit():
+    results.append(miniapp.app.test_client().post("/api/tool", json={"name": "get_my_account"}).json["ok"])
+th = [threading.Thread(target=hit) for _ in range(3)]
+[x.start() for x in th]
+[x.join() for x in th]
+ok(all(results) and c.post("/api/tool", json={"name": "get_my_account"}).json["ok"], "동시 갱신에도 연결 유지")
+
 c.post("/api/tool", json={"name": "withdraw_listing", "arguments": {"listing_id": made["result"]["listing"]["listing_id"]}})
-ok(c.post("/api/disconnect").json["ok"] and c.get("/api/status").json["connected"] is False, "연결 끊기")
+ok(c.post("/api/disconnect", json={}).json["ok"] and c.get("/api/status").json["connected"] is False, "연결 끊기")
 print("\n모두 통과")

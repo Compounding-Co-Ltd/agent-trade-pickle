@@ -7,7 +7,7 @@ var pollTimer = null;
 
 function api(method, path, body) {
   var opts = { method: method, headers: { 'Accept': 'application/json' } };
-  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  if (method !== 'GET') { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body || {}); }
   return fetch(path, opts).then(function (r) { return r.json().catch(function () { return {}; }); })
     .catch(function () { return { ok: false, error: '네트워크 오류' }; });
 }
@@ -25,7 +25,8 @@ function show(status) {
 function showPending(code, url) {
   $('#pendingBox').hidden = false;
   $('#userCode').textContent = code;
-  $('#verifyLink').href = url;
+  // https 링크만 넣는다(백엔드가 서버 주소인지 이미 확인했다).
+  $('#verifyLink').href = /^https:\/\//.test(url) ? url : '#';
 }
 
 function startPoll(sec) {
@@ -33,6 +34,7 @@ function startPoll(sec) {
   pollTimer = setInterval(function () {
     api('POST', 'api/connect/poll').then(function (r) {
       if (r.connected) { say('연결됐어요.'); api('GET', 'api/status').then(show); }
+      else if (r.slow_down) { startPoll((sec || 5) + 5); }
       else if (!r.pending) { stopPoll(); $('#pendingBox').hidden = true; say(r.error || '다시 연결해 주세요.'); }
     });
   }, (sec || 5) * 1000);
