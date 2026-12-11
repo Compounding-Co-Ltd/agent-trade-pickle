@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;background:#f6f6f8;color:#191f28}
+.app{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 6px}
+.sub,.muted{color:#6b7684;font-size:14px;line-height:1.5;margin:6px 0}
+.card{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center}
+button,.button{display:block;width:100%;text-align:center;font-size:16px;font-weight:600;padding:13px;margin-top:10px;border:0;border-radius:12px;text-decoration:none;cursor:pointer}
+.primary,.button{background:#191f28;color:#fff}
+.ghost{background:#f2f4f6;color:#333d4b;width:auto;padding:8px 12px;margin:0;font-size:14px}
+.small{margin:16px auto 0}
+button:disabled{opacity:.5}
+.code{font-size:26px;font-weight:700;letter-spacing:3px;text-align:center;margin:12px 0}
+.actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+.pickle{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #d1d6db;border-radius:12px;padding:14px;color:#191f28;text-decoration:none}
+.pickle span{color:#6b7684;font-size:14px}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{padding:10px 0;border-top:1px solid #f2f4f6;display:flex;flex-direction:column;gap:2px}
+.list li:first-child{border-top:0}
+.list li span{color:#6b7684;font-size:13px}
+.msg{color:#e5503c;font-size:14px;min-height:18px;text-align:center}
