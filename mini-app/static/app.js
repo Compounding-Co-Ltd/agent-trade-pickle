@@ -1,5 +1,5 @@
 'use strict';
-// 에이전트 직거래 미니앱 화면. 백엔드(app.py)를 상대 경로로 부른다. 사람이 쓴 글은 textContent 로만 넣는다.
+// 비서장터 미니앱 화면. 백엔드(app.py)를 상대 경로로 부른다. 사람이 쓴 글은 textContent 로만 넣는다.
 
 var $ = function (s) { return document.querySelector(s); };
 var boot = window.initialData || null;
