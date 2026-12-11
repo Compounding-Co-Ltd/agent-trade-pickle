@@ -4,9 +4,10 @@
   1) 연결: 코드 연결(OAuth Device Authorization)로 에이전트 직거래 서버에 내 휴대폰 번호로 연결한다.
   2) 중계: 피클(또는 화면)이 부르는 api/tool 을 서버의 MCP 도구로 넘기고 결과를 돌려준다.
 
-토큰은 이 기기의 DATA_DIR/agx.db 에만 둔다. 서버 주소는 AGX_BASE 로 바꿀 수 있다.
+토큰은 DATA_DIR/agx.db 에 사람마다(피클이 붙여 주는 X-User 기준) 따로 둔다. 서버 주소는 AGX_BASE 로 바꿀 수 있다.
 """
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -15,7 +16,7 @@ import time
 from urllib.parse import urlparse
 
 import requests
-from flask import Flask, g, jsonify, request
+from flask import Flask, abort, g, jsonify, request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = (os.environ.get("AGX_BASE") or "https://api.compounding.co.kr/agent-trade-alpha").rstrip("/")
@@ -51,19 +52,27 @@ def close_db(_e):
         conn.close()
 
 
+def user_key(k):
+    """저장 칸은 사람마다 나눈다. 피클이 붙여 주는 X-User(사람마다 고정, 화면이 위조 못 함)를 쓴다."""
+    uid = request.headers.get("X-User", "").strip()
+    if not uid:
+        abort(401, "피클 사용자 정보를 받지 못했어요. 피클 앱에서 열어 주세요.")
+    return hashlib.sha256(uid.encode()).hexdigest()[:32] + ":" + k
+
+
 def get(k, default=None):
-    row = db().execute("SELECT v FROM kv WHERE k = ?", (k,)).fetchone()
+    row = db().execute("SELECT v FROM kv WHERE k = ?", (user_key(k),)).fetchone()
     return json.loads(row[0]) if row else default
 
 
 def put(k, v):
-    db().execute("INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)", (k, json.dumps(v)))
+    db().execute("INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)", (user_key(k), json.dumps(v)))
     db().commit()
 
 
 def drop(*ks):
     for k in ks:
-        db().execute("DELETE FROM kv WHERE k = ?", (k,))
+        db().execute("DELETE FROM kv WHERE k = ?", (user_key(k),))
     db().commit()
 
 
@@ -80,7 +89,7 @@ def on_error(e):
     code = getattr(e, "code", 500)
     if not isinstance(code, int):
         code = 500
-    return jsonify(ok=False, error="미니앱 오류가 났어요. 다시 시도해 주세요." if code >= 500 else str(e)), code
+    return jsonify(ok=False, error="미니앱 오류가 났어요. 다시 시도해 주세요." if code >= 500 else getattr(e, "description", None) or str(e)), code
 
 
 def body():
