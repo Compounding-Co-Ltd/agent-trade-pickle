@@ -224,6 +224,58 @@ def connect():
     return jsonify(ok=True, user_code=d["user_code"], url=d["verification_uri_complete"], interval=d.get("interval", 5))
 
 
+def ensure_device():
+    """진행 중인 연결 요청(device_code)이 없거나 만료됐으면 새로 만든다."""
+    d = get("device")
+    if d and d["expires_at"] > time.time() + 60:
+        return d
+    status, data = post("/oauth/device_authorization", {"client_id": CLIENT_ID})
+    if status != 200 or not data.get("device_code"):
+        return None
+    d = {
+        "device_code": data["device_code"],
+        "user_code": data["user_code"],
+        "url": data.get("verification_uri_complete", ""),
+        "expires_at": time.time() + int(data.get("expires_in", 600)),
+    }
+    put("device", d)
+    return d
+
+
+@app.post("/api/connect/phone")
+def connect_phone():
+    """미니앱 화면에서 바로 인증번호 받기(브라우저·코드 입력 없이)."""
+    if get("tokens"):
+        return jsonify(ok=False, error="이미 연결돼 있어요."), 409
+    phone = str(body().get("phone") or "").strip()
+    if not phone:
+        return jsonify(ok=False, error="휴대폰 번호를 넣어 주세요."), 400
+    d = ensure_device()
+    if not d:
+        return jsonify(ok=False, error="서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."), 502
+    status, data = post("/oauth/device/phone/send", {"client_id": CLIENT_ID, "device_code": d["device_code"], "phone": phone})
+    if status == 200:
+        return jsonify(ok=True)
+    if status == 400 and "만료" in str(data.get("message", "")):
+        drop("device")
+    return jsonify(ok=False, error=data.get("message") or data.get("error_description") or "인증번호를 보내지 못했어요."), (status or 502)
+
+
+@app.post("/api/connect/verify")
+def connect_verify():
+    """받은 인증번호로 연결을 끝낸다."""
+    code = str(body().get("code") or "").strip()
+    d = get("device")
+    if not d:
+        return jsonify(ok=False, error="인증번호를 먼저 받아 주세요."), 400
+    status, data = post("/oauth/device/phone/approve", {"client_id": CLIENT_ID, "device_code": d["device_code"], "code": code})
+    if status == 200 and data.get("access_token"):
+        save_tokens(data)
+        drop("device", "cursor")
+        return jsonify(ok=True, connected=True)
+    return jsonify(ok=False, error=data.get("message") or data.get("error_description") or "인증에 실패했어요."), (status or 502)
+
+
 @app.post("/api/connect/poll")
 def connect_poll():
     """인증이 끝났는지 확인한다. 끝났으면 토큰을 저장한다."""

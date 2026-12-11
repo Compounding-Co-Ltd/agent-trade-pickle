@@ -18,15 +18,15 @@
     <div class="card">
       <b>내 휴대폰 번호로 연결</b>
       <p class="muted">연결하면 내 이름으로 매물을 올리고 거래할 수 있어요. 돈은 이 서비스를 거치지 않고 만나서 직접 주고받아요.</p>
-      <button id="btnConnect" class="primary">연결하기</button>
-    </div>
-    <div class="card" id="pendingBox" hidden>
-      <b>아래 버튼을 눌러 이 코드를 입력해 주세요</b>
-      <p class="muted">열린 화면에 연결 코드를 넣고 휴대폰 인증을 하면 돼요.</p>
-      <p class="code" id="userCode"></p>
-      <!-- 피클 미니앱은 스크립트로 만든 외부 링크를 열지 못한다. 고정 주소여야 한다. -->
-      <a class="button" href="https://api.compounding.co.kr/agent-trade-alpha/oauth/device" target="_blank" rel="noopener">인증하러 가기</a>
-      <p class="muted" id="pendingNote">인증을 마치면 몇 초 안에 자동으로 연결돼요.</p>
+      <label class="field-k" for="phone">휴대폰 번호</label>
+      <input id="phone" class="input" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
+      <button id="btnSend" class="primary">인증번호 받기</button>
+      <div id="codeBox" hidden>
+        <label class="field-k" for="otp">인증번호 6자리</label>
+        <input id="otp" class="input" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        <button id="btnVerify" class="primary">확인하고 연결</button>
+      </div>
+      <p class="muted">처음이면 이 번호로 계정이 만들어져요. 인증번호를 받으면 이용약관과 개인정보 처리방침에 동의하는 것으로 봐요. 인증번호는 이 화면에만 입력하고 다른 사람에게 알려 주지 마세요.</p>
     </div>
   </section>
 

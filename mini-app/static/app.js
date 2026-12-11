@@ -3,7 +3,6 @@
 
 var $ = function (s) { return document.querySelector(s); };
 var boot = window.initialData || null;
-var pollTimer = null;
 
 function api(method, path, body) {
   var opts = { method: method, headers: { 'Accept': 'application/json' } };
@@ -18,27 +17,8 @@ function show(status) {
   var connected = !!(status && status.connected);
   $('#gate').hidden = connected;
   $('#home').hidden = !connected;
-  if (connected) { stopPoll(); refresh(); return; }
-  if (status && status.pending) { showPending(status.pending.user_code, status.pending.url); startPoll(5); }
+  if (connected) { refresh(); }
 }
-
-function showPending(code) {
-  // 링크는 index.html 의 고정 주소(코드 입력 화면)를 쓴다 — 스크립트로 넣은 링크는 피클에서 안 열린다.
-  $('#pendingBox').hidden = false;
-  $('#userCode').textContent = code;
-}
-
-function startPoll(sec) {
-  stopPoll();
-  pollTimer = setInterval(function () {
-    api('POST', 'api/connect/poll').then(function (r) {
-      if (r.connected) { say('연결됐어요.'); api('GET', 'api/status').then(show); }
-      else if (r.slow_down) { startPoll((sec || 5) + 5); }
-      else if (!r.pending) { stopPoll(); $('#pendingBox').hidden = true; say(r.error || '다시 연결해 주세요.'); }
-    });
-  }, (sec || 5) * 1000);
-}
-function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
 
 function li(main, sub) {
   var el = document.createElement('li');
@@ -109,13 +89,21 @@ function refresh() {
   });
 }
 
-$('#btnConnect').addEventListener('click', function () {
+$('#btnSend').addEventListener('click', function () {
   var b = this; b.disabled = true; say('');
-  api('POST', 'api/connect').then(function (r) {
+  api('POST', 'api/connect/phone', { phone: $('#phone').value }).then(function (r) {
+    if (!r.ok) { b.disabled = false; say(r.error || '인증번호를 보내지 못했어요.'); return; }
+    $('#codeBox').hidden = false; $('#otp').focus();
+    say('인증번호를 보냈어요. 문자로 온 6자리를 넣어 주세요.');
+    setTimeout(function () { b.disabled = false; }, 30000);
+  });
+});
+$('#btnVerify').addEventListener('click', function () {
+  var b = this; b.disabled = true; say('');
+  api('POST', 'api/connect/verify', { code: $('#otp').value }).then(function (r) {
     b.disabled = false;
-    if (!r.ok) { say(r.error || '연결을 시작하지 못했어요.'); return; }
-    showPending(r.user_code, r.url);
-    startPoll(r.interval || 5);
+    if (!r.ok) { say(r.error || '인증에 실패했어요.'); return; }
+    say('연결됐어요.'); api('GET', 'api/status').then(show);
   });
 });
 $('#btnRefresh').addEventListener('click', refresh);
