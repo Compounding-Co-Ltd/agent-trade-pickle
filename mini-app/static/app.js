@@ -11,7 +11,7 @@ function api(method, path, body) {
     .catch(function () { return { ok: false, error: '네트워크 오류' }; });
 }
 
-function say(text) { $('#msg').textContent = text || ''; }
+function say(text, isInfo) { var m = $('#msg'); m.textContent = text || ''; m.classList.toggle('info', !!isInfo); }
 
 function show(status) {
   var connected = !!(status && status.connected);
@@ -94,7 +94,7 @@ $('#btnSend').addEventListener('click', function () {
   api('POST', 'api/connect/phone', { phone: $('#phone').value }).then(function (r) {
     if (!r.ok) { b.disabled = false; say(r.error || '인증번호를 보내지 못했어요.'); return; }
     $('#codeBox').hidden = false; $('#otp').focus();
-    say('인증번호를 보냈어요. 문자로 온 6자리를 넣어 주세요.');
+    say('인증번호를 보냈어요. 문자로 온 6자리를 넣어 주세요.', true);
     setTimeout(function () { b.disabled = false; }, 30000);
   });
 });
@@ -103,7 +103,7 @@ $('#btnVerify').addEventListener('click', function () {
   api('POST', 'api/connect/verify', { code: $('#otp').value }).then(function (r) {
     b.disabled = false;
     if (!r.ok) { say(r.error || '인증에 실패했어요.'); return; }
-    say('연결됐어요.'); api('GET', 'api/status').then(show);
+    say('연결됐어요.', true); api('GET', 'api/status').then(show);
   });
 });
 $('#btnRefresh').addEventListener('click', refresh);

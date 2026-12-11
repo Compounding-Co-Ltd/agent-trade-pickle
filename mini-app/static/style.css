@@ -21,3 +21,4 @@ button:disabled{opacity:.5}
 .msg{color:#e5503c;font-size:14px;min-height:18px;text-align:center}
 .field-k{display:block;font-size:14px;color:#4e5968;margin:14px 0 6px}
 .input{width:100%;font-size:18px;padding:13px;border:1px solid #d1d6db;border-radius:12px;background:#fff}
+.msg.info{color:#4e5968}
