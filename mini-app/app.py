@@ -229,10 +229,17 @@ def tool():
 
 @app.post("/api/updates")
 def updates():
-    """새 소식(이전에 본 것 다음부터). 화면과 피클이 같이 쓴다."""
+    """새 소식(이전에 본 것 다음부터). 피클이 쓴다 — 읽은 위치를 저장한다."""
     status_code, payload = call_tool("get_updates", {"after": get("cursor", 0), "limit": 50})
     if payload.get("ok"):
         put("cursor", payload["result"]["next_after"])
+    return jsonify(payload), status_code
+
+
+@app.get("/api/recent")
+def recent():
+    """화면용 최근 소식 10개. 피클이 쓰는 api/updates 의 읽은 위치는 건드리지 않는다."""
+    status_code, payload = call_tool("get_updates", {"limit": 10})
     return jsonify(payload), status_code
 
 
